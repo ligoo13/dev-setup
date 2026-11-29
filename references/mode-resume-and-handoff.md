@@ -10,11 +10,12 @@
 
 ### 1. 必读上下文链路（固定顺序）
 1. `AGENTS.md`（确认红线、目录契约与标准验证命令）
-2. `docs/00-ai-hub/STATE.md`（掌握全局里程碑、已完成冻结模块、当前进行中任务与阻塞点）
-3. `docs/00-ai-hub/SESSIONS.md` + `git status` + `git branch --show-current` + `git worktree list`（确认当前是否有其他并行终端持有模块锁或独立 worktree）
-4. `docs/00-ai-hub/handoffs/` 下按文件名排序**最新的一篇交接单**（若存在，获取上一棒 AI 的细节叮嘱）
-5. `docs/06-ops-and-pitfalls/PITFALLS-000-项目踩坑错题本.md`（查阅踩坑错题本，避免重复尝试已被证伪的死胡同）
-6. 当前活跃迭代文档（如 `docs/04-iterations/ITER-01-v0.1.0-MVP首轮迭代计划.md`，忽略 `docs/99-archive/` 已归档旧档）
+2. `docs/00-ai-hub/ROADMAP.md`（快速了解宏观方向、核心大框架与大模块总进度/待办）
+3. `docs/00-ai-hub/STATE.md`（掌握当前微观断点、已完成冻结模块、进行中具体任务与阻塞点）
+4. `docs/00-ai-hub/SESSIONS.md` + `git status` + `git branch --show-current` + `git worktree list`（确认当前是否有其他并行终端持有模块锁或独立 worktree）
+5. `docs/00-ai-hub/handoffs/` 下按文件名排序**最新的一篇交接单**（若存在，获取上一棒 AI 的细节叮嘱）
+6. `docs/06-ops-and-pitfalls/PITFALLS-000-项目踩坑错题本.md`（查阅踩坑错题本，避免重复尝试已被证伪的死胡同）
+7. 当前活跃迭代文档（如 `docs/04-iterations/ITER-01-v0.1.0-MVP首轮迭代计划.md`，忽略 `docs/99-archive/` 已归档旧档）
 
 ### 2. 输出 ≤5 行的「进度对齐简报」
 在修改任何业务代码之前，先向用户发送简短清晰的对齐简报：

@@ -22,7 +22,7 @@
 | 存放目录 | 文档性质 | 强制文件命名公式 | 标准命名实例 |
 | :--- | :--- | :--- | :--- |
 | `docs/` | 总导航 | `00-index.md` | `00-index.md` |
-| `docs/00-ai-hub/` | 运行中枢 | `STATE.md` / `SESSIONS.md` | `STATE.md`、`SESSIONS.md` |
+| `docs/00-ai-hub/` | 运行中枢 | `ROADMAP.md` / `STATE.md` / `SESSIONS.md` | `ROADMAP.md`（轻量总纲）、`STATE.md`（断点）、`SESSIONS.md`（并发锁） |
 | `docs/00-ai-hub/handoffs/` | 增量交接单 | `YYYY-MM-DD-HHmm-<交出AI>-to-<接收AI>-<中文主题>.md` | `2026-11-26-1830-Claude-to-Codex-登录接口联调.md` |
 | `docs/00-ai-hub/reviews/` | 方案竞标稿 | `YYYY-MM-DD-PROPOSAL-<中文主题>-by-<AI标识>.md` | `2026-11-26-PROPOSAL-缓存架构比选-by-Gemini.md` |
 | `docs/00-ai-hub/reviews/` | 代码审查单 | `YYYY-MM-DD-REVIEW-<中文主题>-by-<AI标识>.md` | `2026-11-26-REVIEW-权限模块审查-by-Codex.md` |

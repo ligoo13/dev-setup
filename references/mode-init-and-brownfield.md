@@ -70,7 +70,7 @@ sh "<SKILL_DIR>/scripts/bootstrap.sh" \
 3. **`docs/01-prd/PRD-000-全局产品需求总纲.md`**：写入真实的项目背景目标、目标用户/使用场景、核心功能清单与明确不做边界（Non-Goals）。
 4. **`docs/02-architecture/ARCH-000-系统架构与模块设计总纲.md` & `adr/ADR-0001-初始架构与技术选型基线.md`**：写入技术栈选型理由、核心模块划分规划（Brownfield 项目需盘点真实源码目录树写入此处）。
 5. **`docs/04-iterations/ITER-01-v0.1.0-MVP首轮迭代计划.md` & `docs/05-acceptance/ACCEPT-01-v0.1.0-MVP首轮验收单.md`**：将首轮目标拆解为可执行、可勾选的任务清单，并明确对应的验收标准。
-6. **`docs/00-ai-hub/STATE.md`**：将当前阶段设为 `ITER-01 MVP 准备就绪`（或存量项目对应的真实进度），明确列出「下一步待执行任务 Top 3」。
+6. **`docs/00-ai-hub/ROADMAP.md` & `STATE.md`**：在 `ROADMAP.md` 简要填入项目方向与核心大模块规划（抓大放小、轻量直观）；在 `STATE.md` 明确列出当前微观进度与「下一步待执行任务 Top 3」。
 
 ---
 

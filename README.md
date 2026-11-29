@@ -77,7 +77,8 @@ flowchart LR
 └── docs/                            # 【全项目正式文档与 AI 协同唯一中心】
     ├── 00-index.md                  # 文档总导航 + 单一事实源（SSOT）与代码变更联动表
     ├── 00-ai-hub/                   # AI 运行时控制中枢（排最前，打开 docs 第一眼可见）
-    │   ├── STATE.md                 # 全局断点状态面板（当前阶段、已验收禁改区、进行中、阻塞项、下一步）
+    │   ├── ROADMAP.md               # 轻量项目总纲（整体方向、技术框架、大模块总进度/待办池与方向调整记录）
+    │   ├── STATE.md                 # 微观断点状态面板（当前分支、正在做的具体任务、阻塞项、下一步）
     │   ├── SESSIONS.md              # 多终端 / 多 AI 活跃会话登记与模块锁表
     │   ├── handoffs/                # 交接单：YYYY-MM-DD-HHmm-<交出AI>-to-<接收AI>-<中文主题>.md
     │   └── reviews/                 # 方案与审查：YYYY-MM-DD-<PROPOSAL|REVIEW>-<中文主题>-by-<AI>.md

@@ -154,6 +154,7 @@ do_init() {
   place_file "root/env.example.tmpl" ".env.example"
   place_file "root/gitignore.tmpl" ".gitignore"
   place_file "docs/00-index.md.tmpl" "docs/00-index.md"
+  place_file "docs/00-ai-hub/ROADMAP.md.tmpl" "docs/00-ai-hub/ROADMAP.md"
   place_file "docs/00-ai-hub/STATE.md.tmpl" "docs/00-ai-hub/STATE.md"
   place_file "docs/00-ai-hub/SESSIONS.md.tmpl" "docs/00-ai-hub/SESSIONS.md"
   place_file "docs/00-ai-hub/handoff-template.md.tmpl" "docs/00-ai-hub/handoffs/_template.md"
@@ -353,6 +354,7 @@ do_audit() {
     ".env.example" \
     ".gitignore" \
     "docs/00-index.md" \
+    "docs/00-ai-hub/ROADMAP.md" \
     "docs/00-ai-hub/STATE.md" \
     "docs/00-ai-hub/SESSIONS.md" \
     "$DOC_PRD_000" \
