@@ -1,97 +1,104 @@
-# 模式规程：`init`（新项目冷启动 & 存量老项目无损纳管）
+# 模式规程：`init`（新项目标准初始化 / ⚡ 空白快建 / 存量老项目无损纳管）
 
-当用户要求“初始化新项目”、“按规范搭好项目架子”或“把这个已有项目接入标准工程体系”时，严格按以下 5 步执行。
-
----
-
-## Step 1：探测目标目录状态（Greenfield vs Brownfield）
-
-先用只读命令快速检查目标项目目录 `<TARGET_DIR>`：
-- **全新项目（Greenfield）**：目录为空，或仅有空的 `.git` / 单个初始说明文件。
-- **存量项目（Brownfield）**：已存在业务源码、历史 Git 提交、现有 `README.md`、`.gitignore` 或散落的 `.md` 文档。
-
-> **存量项目红线**：严禁暴力覆盖已有的 `README.md`、`.gitignore` 或重置 `.git` 历史！脚本会自动跳过已存在的同名文件并增量合并 `.gitignore` 规则。
+当用户要求“初始化新项目”、“快速建好基础目录”或“把这个已有项目纳入标准工程体系”时，严格按以下流程执行。
 
 ---
 
-## Step 2：简短精准采访（3~5 个关键问题，确认后一键建好）
+## Step 1：目录安全守卫与状态探测（防误建在父级总目录！）
 
-对照用户已提供的上下文，**只追问尚未明确的缺失信息**（控制在 3~5 个问题以内，一次性问完，不要连环盘问）：
+先用只读命令检查当前工作目录 `<TARGET_DIR>` 的内容：
 
-1. **项目标识与定位**：项目名称（英文代号/中文名）及一句话核心目标是什么？
-2. **核心技术栈与形态**：计划采用什么语言/框架（如 `Next.js + FastAPI`、`Python CLI`、`Vue3 + Go`，若暂未定可填 `TBD`）？
-3. **首轮 MVP 边界（`iter-01`）**：第一阶段最核心要交付的 2~4 个功能点是什么？有哪些明确“本阶段先不做”的事项？
-4. **标准验证命令与外部依赖**（可选）：已知的启动/测试/构建命令，或关键外部服务/数据库依赖？（新项目若尚未装框架，默认标记待框架初始化后回填）。
-5. *(仅存量 Brownfield 项目追加)*：检测到根目录下有若干散落文档（列出文件名），是否允许在保留原意的前提下归档迁移至 `docs/` 对应编号目录？
+1. **父级总目录防呆守卫（必检！）**：
+   - 若检测到当前目录并非具体项目仓，而是**存放多个独立项目的父级总目录**（例如无根级代码配置，但包含 `01_xxx`、`02_xxx` 等多个独立项目文件夹或多个含独立 `.git` 的子目录）：
+     - 若用户已在指令中给出了新项目文件夹名（如“新建 `06_MyApp` 并初始化”），先创建该子目录并将 `<TARGET_DIR>` 指向该新子目录；
+     - 若用户未指明新文件夹名称，**立即停手**先简短确认一句：`检测到当前目录似乎是存放多个项目的总目录，请告诉我新项目子文件夹起什么名字，避免把工程文件直接铺在总目录里。`
+2. **判定项目形态（Greenfield vs Brownfield）**：
+   - **全新项目（Greenfield）**：目标目录为空（尚未创建任何文件夹和文件），或仅有空的 `.git`。
+   - **存量项目（Brownfield）**：已存在业务源码、历史 Git 提交或现有 `README.md`（**红线：对存量项目只做外挂式文档与分支补齐，严禁暴力覆盖已有文件或搬移原有业务代码路径**）。
+
+---
+
+## Step 2：智能分流 —— 默认对齐模式 vs ⚡ 空白快建通道
+
+根据用户开局输入的信息量与意图，自动进入以下三条路径之一：
+
+### 路径 A：⚡ 空白快建直达（0 提问秒建基础文件）
+- **触发条件**：
+  - 用户明确表达“快速初始化 / `init --quick` / 先不用问细节直接建基础目录 / 现在还没想好先把架子搭起来”；
+  - 或用户在下方【路径 C】中选择了「跳过 / 先建空白基座」快捷项。
+- **执行动作**：**跳过全部业务提问！** 直接以文件夹名作为初始项目标识，调用 Step 3 脚本并传入 `-Blank`（或 `--blank`）参数，1 秒落盘全套标准目录、桥接文件、`TBD / DRAFT` 草稿文档、Git `main`+`develop` 双主干与安全拦截钩子，然后直接跳至 Step 5 轻松收尾。
+
+### 路径 B：连带已有信息开局（智能吸收、免重问）
+- **触发条件**：用户在开局对话中已经附带了项目背景、功能想法、参考文档或技术栈偏好。
+- **执行动作**：
+  1. 先从用户提供的材料中提取定位、功能模块与技术栈，**绝不机械重问用户已经给出的内容**；
+  2. 若已有信息足够勾勒初版文档（或用户表示“按这些信息直接建”），直接进入 Step 3 & Step 4 落盘并把已知信息填入对应文档（次要未定项暂标 `TBD`）；
+  3. 若仍缺关键决策项，仅追问缺失的 1~2 个问题，且必须附带下方【路径 C】的一键跳过提示。
+
+### 路径 C：默认标准模式（简短提问 + 顶部显眼「一键跳过」快捷项）
+- **触发条件**：全新空目录，用户仅发送普通“用 `dev-setup` 初始化”且未附带任何项目信息。
+- **执行动作**：发起一次精简提问（控制在 3~4 个问题内：项目定位、技术栈、首期核心功能范围），但**必须提供零负担跳过通道**：
+  - **若客户端支持交互式选项工具（如 `ask_question`）**：可在第一题或首选项提供 **`⚡ 暂未想好细节，先一键创建空白基础框架（TBD/DRAFT），后续边聊边补`**；
+  - **若使用纯文本提问**：必须在问题列表**最上方第一行**醒目提示：
+    > 💡 **快捷跳过通道**：如果项目尚在早期模糊构思阶段、暂不想回答细节，无需填写下方问题——直接回复 **`先建`**（或 **`跳过`**），我将立即用默认草稿（`TBD / DRAFT`）为你一键建好全套标准目录、Git 双主干与安全钩子，后续随聊天逐步补充！
 
 ---
 
 ## Step 3：运行确定性脚手架脚本生成标准外壳
 
-拿到用户答复后，立即调用 `scripts/bootstrap.ps1`（Windows）或 `scripts/bootstrap.sh`（macOS/Linux/Git Bash）执行 `init`：
+调用 `scripts/bootstrap.ps1`（Windows）或 `scripts/bootstrap.sh`（macOS/Linux/Git Bash）执行 `init`：
 
-### Windows 调用示例
+### 1. 标准模式调用（已知项目信息）
 ```powershell
+# Windows
 powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/bootstrap.ps1" `
-  -Action init `
-  -TargetDir "<TARGET_DIR>" `
-  -ProjectName "<项目名称>" `
-  -Summary "<一句话定位>" `
-  -TechStack "<核心技术栈>" `
-  -Author "<当前AI客户端标识，如 Antigravity / Claude-Code / Codex>"
+  -Action init -TargetDir "<TARGET_DIR>" `
+  -ProjectName "<项目名称>" -Summary "<一句话定位>" -TechStack "<核心技术栈>" -Author "<当前AI客户端标识>"
 ```
-
-### macOS / Linux / Git Bash 调用示例
 ```bash
+# macOS / Linux
 sh "<SKILL_DIR>/scripts/bootstrap.sh" \
-  --action init \
-  --target-dir "<TARGET_DIR>" \
-  --project-name "<项目名称>" \
-  --summary "<一句话定位>" \
-  --tech-stack "<核心技术栈>" \
-  --author "<当前AI客户端标识，如 Antigravity / Claude-Code / Codex>"
+  --action init --target-dir "<TARGET_DIR>" \
+  --project-name "<项目名称>" --summary "<一句话定位>" --tech-stack "<核心技术栈>" --author "<当前AI客户端标识>"
 ```
 
-**脚本会自动完成以下工作（UTF-8 无 BOM）**：
-- 创建 `.tmp/.gitkeep`、`docs/99-archive/.gitkeep`、`.cursor/rules/` 以及 `docs/00-ai-hub/{handoffs,reviews}` 至 `docs/06-ops-and-pitfalls/` 全部标准目录；
-- 绝不创建空 `src/` 等业务源码目录（避免阻塞后续 `create-next-app`、`uv init`、`pnpm create` 等脚手架）；
-- 从 `templates/` 渲染生成 `AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.cursor/rules/00-project-os.mdc`、`README.md`（若不存在）、`CHANGELOG.md`、`.env.example`、`.gitignore`（若已存在则无损追加缺失忽略项）及带标准「中文文档元信息卡」与「文档变更记录表」的 `docs/00`~`06` 全套初始文档。
-
-*(注：若环境无法运行脚本，请直接读取 `../templates/` 下所有 `.tmpl` 文件并手动写入对应路径。)*
-
----
-
-## Step 4：AI 智能填充业务灵魂（严禁留空泛模板交差！）
-
-脚本生成的是带项目元信息的标准骨架，接下来你必须结合用户的回答（以及存量项目的现有代码扫描结果），实质性完善以下关键文件（**修改时保留顶部文档元信息卡与文末文档变更记录表**）：
-
-1. **`AGENTS.md`**：填入已知的安装/启动/测试/构建验证命令（若尚未初始化代码框架，保留清晰的 `TBD（首次初始化代码框架时必须同步回填）` 标记）及项目专属补充约束。
-2. **`README.md`**：完善项目背景、核心特性规划、快速开始指引（Brownfield 项目则在保留原有有效说明的基础上，补充标准 `docs/` 文档导航入口与当前工程结构说明）。
-3. **`docs/01-prd/PRD-000-全局产品需求总纲.md`**：写入真实的项目背景目标、目标用户/使用场景、核心功能清单与明确不做边界（Non-Goals）。
-4. **`docs/02-architecture/ARCH-000-系统架构与模块设计总纲.md` & `adr/ADR-0001-初始架构与技术选型基线.md`**：写入技术栈选型理由、核心模块划分规划（Brownfield 项目需盘点真实源码目录树写入此处）。
-5. **`docs/04-iterations/ITER-01-v0.1.0-MVP首轮迭代计划.md` & `docs/05-acceptance/ACCEPT-01-v0.1.0-MVP首轮验收单.md`**：将首轮目标拆解为可执行、可勾选的任务清单，并明确对应的验收标准。
-6. **`docs/00-ai-hub/ROADMAP.md` & `STATE.md`**：在 `ROADMAP.md` 简要填入项目方向与核心大模块规划（抓大放小、轻量直观）；在 `STATE.md` 明确列出当前微观进度与「下一步待执行任务 Top 3」。
-
----
-
-## Step 5：初始化 Git 双主干（`main` + `develop`）并巡检交付
-
-文档填充完毕后，调用脚本的 `git-setup` 动作完成版本库基线闭环：
-
-### Windows 调用示例
+### 2. ⚡ 空白快建模式调用（零信息模糊开局，加 `-Blank` / `--blank`）
 ```powershell
+# Windows
+powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/bootstrap.ps1" `
+  -Action init -TargetDir "<TARGET_DIR>" -Author "<当前AI客户端标识>" -Blank
+```
+```bash
+# macOS / Linux
+sh "<SKILL_DIR>/scripts/bootstrap.sh" \
+  --action init --target-dir "<TARGET_DIR>" --author "<当前AI客户端标识>" --blank
+```
+*(传入 `-Blank` / `--blank` 时，脚本自动以文件夹名作为项目名、定位设为“待探索定义（随项目推进逐步明确）”、技术栈设为 `TBD`，并将初始需求/架构/契约/迭代/验收文档状态自动渲染为 `DRAFT` 草稿态。)*
+
+---
+
+## Step 4：按已知信息填充文档（空白快建模式可跳过此步）
+
+- **若走了标准/带资料路径**：结合用户提供的信息（或 Brownfield 存量代码扫描结果），实质性完善 `ROADMAP.md`、`README.md`、`AGENTS.md`（已知命令）、`PRD-000`、`ARCH-000`、`ADR-0001`、`ITER-01`、`ACCEPT-01` 与 `STATE.md`。
+- **若走了空白快建路径（`-Blank`）**：保持脚本生成的清爽 `DRAFT / TBD` 探索草稿即可，无需强行编造虚假需求填充。
+
+---
+
+## Step 5：初始化 Git 双主干、安全钩子与巡检交付
+
+运行 `git-setup` 与 `audit` 完成闭环：
+
+```powershell
+# Windows
 powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/bootstrap.ps1" -Action git-setup -TargetDir "<TARGET_DIR>"
 powershell -NoProfile -ExecutionPolicy Bypass -File "<SKILL_DIR>/scripts/bootstrap.ps1" -Action audit -TargetDir "<TARGET_DIR>"
 ```
-
-### macOS / Linux / Git Bash 调用示例
 ```bash
+# macOS / Linux
 sh "<SKILL_DIR>/scripts/bootstrap.sh" --action git-setup --target-dir "<TARGET_DIR>"
 sh "<SKILL_DIR>/scripts/bootstrap.sh" --action audit --target-dir "<TARGET_DIR>"
 ```
 
-**`git-setup` 的标准行为**：
-- **Greenfield 新仓库**：初始化 Git 并确保主干为 `main` → 将整套工程基座与定制化初始文档提交为首笔基线 Commit（`chore(init): 初始化项目工程化基座与核心文档`）→ 基于 `main` 创建并切换至日常集成分支 `develop`。
-- **Brownfield 存量仓库**：绝不改写历史提交；若缺少 `develop` 分支，则基于当前主分支创建 `develop`（若有未提交改动则安全保留在工作区供确认后再提交）。
-
-最后，确认 `audit` 输出全部通过（`PASS`），向用户简洁汇报已落地的目录摘要、当前所在 Git 分支（`develop`）以及建议的第一步开发动作。
+**收尾汇报话术要求**：
+- 确认 `audit` 全部通过（`FAIL=0`），简明展示已就位的核心目录与当前分支（`develop`）；
+- **若是空白快建开局**：自然告知用户*“基础工程目录、Git 双主干、秘钥拦截钩子与 `DRAFT` 草稿框架已全部就绪！现在你可以随时按自己的节奏跟我聊初步想法（想到哪说到哪），我们会在项目从模糊到明朗的过程中顺手把 `ROADMAP.md` 和各文档逐步补齐。”*

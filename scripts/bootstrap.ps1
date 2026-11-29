@@ -28,6 +28,9 @@ param(
     [switch]$DeleteBranch,
 
     [Parameter(Mandatory = $false)]
+    [switch]$Blank,
+
+    [Parameter(Mandatory = $false)]
     [switch]$Force
 )
 
@@ -130,7 +133,11 @@ function Invoke-InitAction {
         $ProjectName = Split-Path -Leaf $target
     }
     if ([string]::IsNullOrWhiteSpace($Summary)) {
-        $Summary = [regex]::Unescape('\u6807\u51c6\u5316 AI \u534f\u540c\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee')
+        if ($Blank) {
+            $Summary = [regex]::Unescape('\u5f85\u63a2\u7d22\u5b9a\u4e49\uff08\u968f\u9879\u76ee\u63a8\u8fdb\u9010\u6b65\u660e\u786e\uff09')
+        } else {
+            $Summary = [regex]::Unescape('\u6807\u51c6\u5316 AI \u534f\u540c\u8f6f\u4ef6\u5de5\u7a0b\u9879\u76ee')
+        }
     }
     if ([string]::IsNullOrWhiteSpace($TechStack)) {
         $TechStack = "TBD"
@@ -207,6 +214,10 @@ function Invoke-InitAction {
         $dstPath = Join-Path $target $item.Dst
         $raw = Read-Utf8File -Path $srcPath
         $rendered = Render-TemplateContent -Raw $raw -NameVal $ProjectName -SummaryVal $Summary -StackVal $TechStack -AuthorVal $Author -DateVal $nowDate -DateTimeVal $nowDateTime
+        if ($Blank -and ($item.Src -match '^docs/0[1-5]-')) {
+            $statusKey = [regex]::Unescape('\u5f53\u524d\u72b6\u6001')
+            $rendered = $rendered -replace ("(\*\*" + $statusKey + "\*\*\uff1a)``ACTIVE``"), '$1`DRAFT`'
+        }
 
         if ($item.Dst -eq ".gitignore" -and (Test-Path -LiteralPath $dstPath) -and -not $Force) {
             $existingIgnore = Read-Utf8File -Path $dstPath

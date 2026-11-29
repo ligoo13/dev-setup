@@ -16,7 +16,7 @@ description: >-
 
 | 模式标识 | 典型触发场景 | 必读操作规程（按需读取） |
 | :--- | :--- | :--- |
-| **`init`** | 开启新项目基建、将已有半成品/混乱老项目改造为标准规范 | [mode-init-and-brownfield.md](./references/mode-init-and-brownfield.md) |
+| **`init`** | 开启新项目基建（支持默认简短对齐、带资料免重问、以及**零信息一键空白快建 `-Blank`**）、纳管存量老项目 | [mode-init-and-brownfield.md](./references/mode-init-and-brownfield.md) |
 | **`resume`** | 新开终端/切换 AI 接手项目、询问“上次做到哪了/继续开发” | [mode-resume-and-handoff.md](./references/mode-resume-and-handoff.md) |
 | **`handoff`** | 当前会话准备停工、上下文快满、换另一个 AI 接力，或多 AI 方案比选/交叉审查 | [mode-resume-and-handoff.md](./references/mode-resume-and-handoff.md) |
 | **`worktree`** | 开启第 2+ 个终端并行开发不同功能分支，或回收已合并的并行工作区 | [mode-git-worktree-and-release.md](./references/mode-git-worktree-and-release.md) |

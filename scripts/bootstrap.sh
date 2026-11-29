@@ -15,6 +15,7 @@ AUTHOR="dev-setup (AI)"
 BRANCH=""
 BASE_BRANCH="develop"
 DELETE_BRANCH=0
+BLANK=0
 FORCE=0
 
 DOC_PRD_000="docs/01-prd/PRD-000-全局产品需求总纲.md"
@@ -38,6 +39,7 @@ while [ "$#" -gt 0 ]; do
     --branch|-Branch)       BRANCH="$2"; shift 2 ;;
     --base-branch|-BaseBranch) BASE_BRANCH="$2"; shift 2 ;;
     --delete-branch|-DeleteBranch) DELETE_BRANCH=1; shift 1 ;;
+    --blank|-Blank)         BLANK=1; shift 1 ;;
     --force|-Force)         FORCE=1; shift 1 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -98,6 +100,13 @@ place_file() {
     echo "[PRESERVED] $rel_dst"
   else
     render_template "$src_full" "$dst_full"
+    if [ "$BLANK" -eq 1 ]; then
+      case "$rel_src" in
+        docs/0[1-5]-*)
+          awk '{ gsub(/\*\*当前状态\*\*：`ACTIVE`/, "**当前状态**：`DRAFT`"); print }' "$dst_full" > "$dst_full.tmp" && mv "$dst_full.tmp" "$dst_full"
+          ;;
+      esac
+    fi
     echo "[CREATED]  $rel_dst"
   fi
 }
@@ -115,6 +124,9 @@ do_init() {
 
   if [ -z "$PROJECT_NAME" ]; then
     PROJECT_NAME=$(basename -- "$TARGET_DIR")
+  fi
+  if [ "$BLANK" -eq 1 ] && [ "$SUMMARY" = "标准化 AI 协同软件工程项目" ]; then
+    SUMMARY="待探索定义（随项目推进逐步明确）"
   fi
   NOW_DATE=$(date "+%Y-%m-%d")
   NOW_DATETIME=$(date "+%Y-%m-%d %H:%M")
