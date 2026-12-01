@@ -104,6 +104,8 @@
 
 ## 6. Git 双主干、语言规范与多端并发协议
 
-1. **Git 双主干模型**：`main`（受保护稳定主干，仅接受已通过 `ACCEPT-XX` 实跑验收的 `develop` 以 `--no-ff` 合并，必打 `vX.Y.Z` Tag 并更新 `CHANGELOG.md`）← `develop`（日常集成分支）← `feat/*`、`fix/*`、`docs/*`、`refactor/*`、`spike/*`。
+1. **Git 双主干与多端统一版本规范**：
+   - 分支模型：`main`（受保护稳定主干，仅接受已通过 `ACCEPT-XX` 实跑验收的 `develop` 以 `--no-ff` 合并，必打正式 `vX.Y.Z` Tag 并更新 `CHANGELOG.md`）← `develop`（日常集成分支，未定版的测试联调版本仅在 `develop` 打 `vX.Y.Z-alpha.N` / `-beta.N` / `-rc.N` 后缀 Tag，绝不污染 `main`）← `feat/*`、`fix/*`、`docs/*`、`refactor/*`、`spike/*`。
+   - 升降与多端规则：早期孵化用 `v0.x.y`，正式投产升 `v1.0.0`；不兼容大改造升 `X`、新增功能升 `Y`、纯修复小优化升 `Z`。多端多服务项目（含前后端、定时任务、部署配置等）**默认共用唯一项目版本号**，在 `CHANGELOG.md` 中用 `[前端]`/`[后端]`/`[定时任务]` 等标签注明涉及范围，并在发版时同步对齐各子目录清单文件（`package.json`/`pyproject.toml` 等）的版本号（仅应用商店审核或独立 SDK 发布等特殊场景允许 `<端名>-vX.Y.Z` 独立 Tag）。
 2. **中英文与 Commit 规范**：沟通、文档、代码关键逻辑注释、交接单一律用**中文**；代码标识符与分支名用**英文**；Commit 统一为 `<type>(<scope>): <中文简明描述>`。
 3. **多终端并发隔离**：跨分支并行写代码强制使用 `git worktree add .worktrees/<slug> -b feat/<slug> develop` 物理隔离并在主目录 `SESSIONS.md` 登记；同分支轻量修改不同目录必须在 `SESSIONS.md` 登记软锁。退场或换 AI 接力必须按模板生成 `handoffs/` 交接单并释放锁。
