@@ -53,6 +53,8 @@
    - 核查是否有新增文档违反 [命名与元信息标准](./standards-naming-and-metadata.md)（如文件夹含大写/中文、文件名出现 `_v2`/`_final` 后缀、缺少顶部「文档元信息卡」、状态词不在 5 枚举内、或修改了正文却未更新「最后修改」与文末「文档变更记录」）；
    - 核查是否有已被替代的过期文档仍滞留在 `docs/01`~`06` 未移入 `docs/99-archive/`；
    - 对比实际源码目录树、依赖配置文件（如 `package.json` / `pyproject.toml` / `go.mod`）及环境变量使用情况，检查 `README.md`、`ARCH-000`、`03-contracts/`、`.env.example` 是否存在明显漏更？
+5. **云端 CI/CD 算力消耗风险抽检（若存在 `.github/workflows/` 等配置）**：
+   - 核查脚本输出的 `CI Quota Risk` 告警：是否漏写 `timeout-minutes` 超时熔断、漏写 `concurrency` 自动取消、漏配 `paths-ignore`（导致纯改 `docs/` 也跑构建测试），或在高频分支触发器中滥用了高倍率 `macos-`（10×）/ `windows-`（2×）Runner 及 `push`+`pull_request` 重复触发。
 
 ### Step 3：输出结构化《项目健康巡检报告》并分级修复
 按以下结构向用户汇报巡检结果：

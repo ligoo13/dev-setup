@@ -466,6 +466,36 @@ EOF
     check_spec_dir "docs/06-ops-and-pitfalls" '^(OPS|PITFALLS)-[0-9]{3}-.+\.md$'
   fi
 
+  if [ -d "$TARGET_DIR/.github/workflows" ]; then
+    for wf in "$TARGET_DIR/.github/workflows"/*.yml "$TARGET_DIR/.github/workflows"/*.yaml; do
+      [ -f "$wf" ] || continue
+      rel_wf=".github/workflows/$(basename -- "$wf")"
+      wf_issues=0
+
+      if ! LC_ALL=C grep -Eq '^[[:space:]]*timeout-minutes[[:space:]]*:' "$wf"; then
+        echo "[WARN] CI Quota Risk ($rel_wf): Missing 'timeout-minutes' (risk of 360-min zombie hang)."
+        warn_c=$((warn_c + 1)); wf_issues=$((wf_issues + 1))
+      fi
+      if LC_ALL=C grep -Eq '^[[:space:]]*(push|pull_request)[[:space:]]*:' "$wf"; then
+        if ! LC_ALL=C grep -Eq '^[[:space:]]*concurrency[[:space:]]*:' "$wf"; then
+          echo "[WARN] CI Quota Risk ($rel_wf): Missing 'concurrency' cancel-in-progress group."
+          warn_c=$((warn_c + 1)); wf_issues=$((wf_issues + 1))
+        fi
+        if ! LC_ALL=C grep -Eq '^[[:space:]]*paths(-ignore)?[[:space:]]*:' "$wf"; then
+          echo "[WARN] CI Quota Risk ($rel_wf): Missing 'paths-ignore'/'paths' filter (pure docs/** or *.md updates will burn CI minutes)."
+          warn_c=$((warn_c + 1)); wf_issues=$((wf_issues + 1))
+        fi
+      fi
+      if LC_ALL=C grep -Eiq 'runs-on[[:space:]]*:.*(macos-|windows-)' "$wf" && LC_ALL=C grep -Eq '(feat/|fix/|\*\*)' "$wf"; then
+        echo "[WARN] CI Quota Risk ($rel_wf): High-multiplier runner (macOS 10x / Windows 2x) coupled with feature-branch trigger."
+        warn_c=$((warn_c + 1)); wf_issues=$((wf_issues + 1))
+      fi
+      if [ "$wf_issues" -eq 0 ]; then
+        pass_c=$((pass_c + 1))
+      fi
+    done
+  fi
+
   if [ -d "$TARGET_DIR/.git" ]; then
     cd "$TARGET_DIR"
     if [ -n "$(git ls-files .env)" ]; then

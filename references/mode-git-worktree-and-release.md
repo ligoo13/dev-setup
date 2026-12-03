@@ -121,7 +121,39 @@
    git merge --ff-only main
    ```
    按需在 `docs/04-iterations/` 与 `docs/05-acceptance/` 创建下一轮迭代与验收文档骨架，并在 `STATE.md` 更新下一阶段目标。
-6. **自动化安全扫描与远端推送（Autonomous Push with Secret Guard）**：
-   - 本体系默认在 `.git/hooks/pre-commit` 与 `pre-push` 部署了物理级秘钥与敏感资产拦截钩子。
-   - 只要项目配置了远程仓库（`git remote -v` 非空），AI 在执行 `secret-scan`（或经由本地 Git 安全钩子自动核验通过）确认无任何 API Key、密码连接串、敏感文件及未脱敏文档信息后，**可按开发与发版闭环自主执行 `git commit` 与 `git push`**（含推送分支与语义化版本 Tag）。
-   - **安全铁律**：首次在 GitHub 创建仓库默认必须设为 `Private`；若检测到远端仓库为 `Public`，推送前必须额外复核文档与代码中无任何内部地址或业务敏感逻辑；任何情况下一旦触发安全钩子拦截报错，**严禁使用 `--no-verify` 强行跳过**！
+6. **自动化安全扫描与按节点聚合推送（Batched Push with Secret Guard）**：
+   - 日常开发遵循**「本地高频 `commit` 存断点，本地自测通过且到达功能闭环 / `handoff` 交接 / 提 PR / `release` 发版节点时再集中 `git push`」**，严禁改几行推一次或拿远端 CI 当调试器反复试错。
+   - 推送前经由 `secret-scan` 或本地 Git 安全钩子核验无敏感泄露后，AI 可自主执行推送；任何情况下一旦触发安全钩子报错，**严禁使用 `--no-verify` 强行跳过**！
+
+---
+
+## 五、云端 CI/CD 工作流省流参考规范（按需配置时必遵）
+
+当项目需要编写或修改 GitHub Actions（`.github/workflows/*.yml`）等云端流水线时，必须遵循以下防烧额度模板结构：
+
+```yaml
+on:
+  push:
+    branches: [main, develop]          # 禁止对 feat/** 日常碎推重复触发重型 CI
+    tags: ['v*']
+    paths-ignore:                      # 纯文档与 AI 状态更新免跑代码构建测试
+      - 'docs/**'
+      - '*.md'
+      - '.cursor/**'
+  pull_request:
+    branches: [main, develop]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.cursor/**'
+  workflow_dispatch:
+
+concurrency:                           # 连续推送时自动秒杀同分支/PR 未跑完的旧任务
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest             # 日常检查优先用 1x 倍率 Linux；Windows(2x)/macOS(10x) 仅在 main/tag 发版按需启用
+    timeout-minutes: 15                # 必须显式设置硬超时上限，防止挂死跑满默认 360 分钟
+```

@@ -73,13 +73,14 @@ description: >-
 4. **数据安全与脱敏推送铁律（双保险强制门禁）**：
    - **代码与配置零硬编码**：严禁在源码、脚本、测试、配置文件中硬编码任何真实 API Key（`sk-...`、`AIza...`、`ghp_...` 等）、云厂商 AK/SK（`AKIA...`、`LTAI...`、`AKID...`）、私钥、带明文密码的数据库连接串或飞书/企微/钉钉/Slack Webhook Token。
    - **文档与交接单强制脱敏**：编写 `README.md`、`deployment.md`、`pitfalls.md`、`handoffs/` 与 `reviews/` 时，严禁写入真实生产服务器公网 IP、SSH 凭据、未脱敏的 `Authorization` / `Cookie` 调试报文或真实用户隐私数据（PII，如真实手机号/邮箱/业务库导出样本），一律替换为 `<YOUR_API_KEY>`、`<REDACTED>` 等安全占位符。
-   - **自主提交推送与物理钩子门禁**：项目初始化时默认自动安装 `.git/hooks/pre-commit` 与 `pre-push` 敏感拦截钩子。**只要通过自动化秘钥与敏感数据扫描（无违规阻断），允许 AI 按工程流程自主执行 `git commit` 与 `git push`**；一旦钩子或 `secret-scan` 报警阻断，严禁使用 `--no-verify` 强行绕过！首次创建远端仓库默认必须为 `Private`，若远端为 `Public` 仓库则推送前必须额外核验无任何内部架构敏感路径。
-5. **高危操作熔断铁律**：凡涉及删除核心文件/持久化数据、推翻既有 ADR 架构决策、`git reset --hard`、`git push --force`、绕过安全钩子（`--no-verify`）或直接在 `main` 分支提交，必须立即停下请示人类确认。
-6. **双主干、语义化版本与双轨隔离规范**：
+   - **节点聚合推送与物理钩子门禁**：项目初始化时默认自动安装 `.git/hooks/pre-commit` 与 `pre-push` 敏感拦截钩子。通过敏感扫描后允许 AI 自主提交与推送，但须遵循**「本地高频 `commit` 存断点，本地自测通过且到达功能闭环 / `handoff` 交接 / 提 PR / `release` 节点再集中 `git push`」**（严禁改几行推一次或拿远端 CI 当试错调试器，严禁 `--no-verify` 绕过安全钩子）。
+5. **云端 CI/CD 算力省流铁律（允许自主配置，强制防烧额度）**：AI 按需创建或修改 `.github/workflows/` 等云端流水线时，必须强制配齐：① `paths-ignore`（排除 `docs/**`、`*.md`、`.cursor/**` 纯文档变动）；② `concurrency`（`cancel-in-progress: true` 自动取消同分支旧任务）；③ 触发器去重（禁止 `feat/*` 的 `push` 与 `pull_request` 双重触发）；④ 高倍率 Runner 分级（鉴于 Linux `1×` / Windows `2×` / macOS `10×` 计费倍率，日常检查优先用 Linux `1×`，高倍率跨系统矩阵与重型 E2E 收敛至 `main` / `v*` 发版或手动触发）；⑤ 显式声明 `timeout-minutes` 超时熔断上限。
+6. **高危操作熔断铁律**：凡涉及删除核心文件/持久化数据、推翻既有 ADR 架构决策、`git reset --hard`、`git push --force`、绕过安全钩子（`--no-verify`）或直接在 `main` 分支提交，必须立即停下请示人类确认。
+7. **双主干、语义化版本与双轨隔离规范**：
    - Git 采用 `main`（仅存已验收正式版 + `vX.Y.Z` Tag）← `develop`（日常集成分支；测试联调版仅在 `develop` 打 `-alpha.N`/`-beta.N`/`-rc.N` 后缀 Tag）← `feat/*`、`fix/*`、`docs/*`、`refactor/*`、`spike/*`。
    - 版本升降遵循 SemVer（孵化期 `v0.x.y` → 正式版 `v1.0.0`；大改重构升 `X`、新增功能升 `Y`、修复小优升 `Z`）；多端多服务项目默认采用**全仓统一版本号**（`CHANGELOG.md` 按 `[前端]`/`[后端]`/`[定时任务]` 标明改动端，发版时同步对齐各子目录配置文件版本号）。
    - 多终端并行改不同分支时，强制使用 `git worktree`（挂载于 `.worktrees/<branch-slug>`）物理隔离；同分支处理轻量非重叠目录时，使用 `SESSIONS.md` 登记模块锁。
-7. **语言与 Commit 规范**：文档、代码关键注释、日常沟通、交接单一律使用**中文**；代码标识符与 Git 分支名使用**英文**；Commit Message 统一为 `<type>(<scope>): <中文描述>`（如 `feat(auth): 实现登录鉴权与令牌刷新`）。
+8. **语言与 Commit 规范**：文档、代码关键注释、日常沟通、交接单一律使用**中文**；代码标识符与 Git 分支名使用**英文**；Commit Message 统一为 `<type>(<scope>): <中文描述>`（如 `feat(auth): 实现登录鉴权与令牌刷新`）。
 
 ---
 

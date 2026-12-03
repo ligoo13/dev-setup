@@ -613,6 +613,38 @@ function Invoke-AuditAction {
         }
     }
 
+    # CI/CD Quota & Cost Guardrail checks (only when .github/workflows exists; zero noise otherwise)
+    $wfDir = Join-Path $target ".github/workflows"
+    if (Test-Path -LiteralPath $wfDir) {
+        $wfFiles = @(Get-ChildItem -LiteralPath $wfDir -File -Force | Where-Object { $_.Extension -imatch '^\.(yml|yaml)$' })
+        foreach ($wf in $wfFiles) {
+            $relWf = ".github/workflows/$($wf.Name)"
+            $wfText = Read-Utf8File -Path $wf.FullName
+            $wfIssues = 0
+
+            if ($wfText -notmatch '(?m)^\s*timeout-minutes\s*:') {
+                Write-Output "[WARN] CI Quota Risk ($relWf): Missing 'timeout-minutes' (risk of 360-min zombie hang)."
+                $warnCount++; $wfIssues++
+            }
+            $hasPushOrPr = ($wfText -match '(?m)^\s*(push|pull_request)\s*:')
+            if ($hasPushOrPr -and ($wfText -notmatch '(?m)^\s*concurrency\s*:')) {
+                Write-Output "[WARN] CI Quota Risk ($relWf): Missing 'concurrency' cancel-in-progress group."
+                $warnCount++; $wfIssues++
+            }
+            if ($hasPushOrPr -and ($wfText -notmatch '(?m)^\s*paths(-ignore)?\s*:')) {
+                Write-Output "[WARN] CI Quota Risk ($relWf): Missing 'paths-ignore'/'paths' filter (pure docs/** or *.md updates will burn CI minutes)."
+                $warnCount++; $wfIssues++
+            }
+            if (($wfText -imatch 'runs-on\s*:.*(macos-|windows-)') -and ($wfText -match 'feat/|fix/|\*\*')) {
+                Write-Output "[WARN] CI Quota Risk ($relWf): High-multiplier runner (macOS 10x / Windows 2x) coupled with feature-branch trigger."
+                $warnCount++; $wfIssues++
+            }
+            if ($wfIssues -eq 0) {
+                $passCount++
+            }
+        }
+    }
+
     # Git & Security checks
     $gitDir = Join-Path $target ".git"
     if (Test-Path -LiteralPath $gitDir) {
